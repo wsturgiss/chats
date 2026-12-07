@@ -2168,8 +2168,13 @@ object MatrixRepository {
                 // first pass warms the store (disk cache).
                 if (_roomList.value.isEmpty()) preloadRoomListFromDisk()
                 restored
-            } else {
-                ctx.chatsPrefs().edit().clear().apply()
+           } else {
+                val prefs = ctx.chatsPrefs()
+                val pendingRequest = prefs.getString(KEY_BEEPER_REQUEST_ID, null)
+                prefs.edit().clear().apply()
+                if (pendingRequest != null) {
+                    prefs.edit().putString(KEY_BEEPER_REQUEST_ID, pendingRequest).apply()
+                }
                 null
             }
         }
